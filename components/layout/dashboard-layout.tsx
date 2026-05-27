@@ -9,7 +9,6 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
-  Menu,
   MessageSquare,
   ShieldAlert,
   UserCircle
@@ -80,9 +79,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-card/95 px-4 backdrop-blur lg:px-6">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation">
-              <Menu className="h-5 w-5" />
-            </Button>
             <div>
               <p className="text-sm text-muted-foreground">Equipment Rental Management Dashboard</p>
               <h1 className="text-lg font-semibold">Operations Command Center</h1>
@@ -109,8 +105,31 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
-        <main className="flex-1 p-4 lg:p-6">{children}</main>
+        <main className="flex-1 p-4 pb-24 lg:p-6">{children}</main>
       </div>
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
+        <div className="mx-auto grid max-w-2xl grid-cols-5 gap-1">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            const mobileLabel = item.label.replace("Damage Reports", "Reports").replace("Internal Chat", "Chat");
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
+                  active && "bg-primary/10 text-primary"
+                )}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+                <span className="max-w-full truncate">{mobileLabel}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
