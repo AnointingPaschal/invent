@@ -11,7 +11,8 @@ import {
   LogOut,
   MessageSquare,
   ShieldAlert,
-  UserCircle
+  UserCircle,
+  Users
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import { useAuthStore } from "@/store/auth-store";
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/inventory", label: "Inventory", icon: Boxes },
+  { href: "/workers", label: "Workers", icon: Users },
   { href: "/tasks", label: "Tasks", icon: ClipboardList },
   { href: "/reports", label: "Damage Reports", icon: ShieldAlert },
   { href: "/chat", label: "Internal Chat", icon: MessageSquare }
@@ -108,7 +110,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <main className="flex-1 p-4 pb-24 lg:p-6">{children}</main>
       </div>
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-2 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
-        <div className="mx-auto grid max-w-2xl grid-cols-5 gap-1">
+        <div className="mx-auto grid max-w-2xl grid-cols-6 gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;

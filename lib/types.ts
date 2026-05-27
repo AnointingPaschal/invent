@@ -15,6 +15,7 @@ export interface User {
 
 export interface EquipmentItem {
   id: string;
+  itemCode: string;
   type: string;
   availableQty: number;
   rentedQty: number;
@@ -28,20 +29,34 @@ export interface FieldWorker {
   id: string;
   name: string;
   phone: string;
+  loginEmail: string;
   activeTasks: number;
   status: "Available" | "On Route" | "Off Shift";
 }
 
+export interface WorkerLoginDetails {
+  loginEmail: string;
+  temporaryPassword?: string;
+}
+
+export interface TaskInventoryAssignment {
+  inventoryItemId: string;
+  itemCode: string;
+  type: string;
+  quantity: number;
+}
+
 export interface OperationTask {
   id: string;
+  taskCode: string;
   type: TaskType;
   status: TaskStatus;
   customer: string;
   address: string;
-  gps: string;
   assignedWorkerId: string;
+  assignedWorkerName: string;
   scheduledAt: string;
-  itemIds: string[];
+  items: TaskInventoryAssignment[];
   proofImages: string[];
   completedAt?: string;
 }

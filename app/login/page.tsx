@@ -12,8 +12,10 @@ import { useAuthStore } from "@/store/auth-store";
 export default function LoginPage() {
   const router = useRouter();
   const { login, token, hydrate } = useAuthStore();
-  const [email, setEmail] = useState("admin@rentalops.test");
-  const [password, setPassword] = useState("password");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     hydrate();
@@ -25,10 +27,18 @@ export default function LoginPage() {
     }
   }, [router, token]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    login(email, password);
-    router.replace("/");
+    setError("");
+    setSubmitting(true);
+    try {
+      await login(email, password);
+      router.replace("/");
+    } catch {
+      setError("Invalid login details or database configuration.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -67,8 +77,9 @@ export default function LoginPage() {
                 <Label htmlFor="password">Password</Label>
                 <Input id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
               </div>
-              <Button className="w-full" type="submit">
-                Sign in
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <Button className="w-full" type="submit" disabled={submitting}>
+                {submitting ? "Signing in..." : "Sign in"}
               </Button>
             </form>
           </CardContent>

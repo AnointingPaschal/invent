@@ -1,13 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { Wrench } from "lucide-react";
-import { useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { damageReports } from "@/lib/mock-data";
-import type { DamageReport, DamageStatus, Severity } from "@/lib/types";
+import { Badge } from "@/components/ui/badge";
+import { apiClient } from "@/lib/api-client";
+import type { DamageReport, Severity } from "@/lib/types";
 
 const severityVariant: Record<Severity, "secondary" | "warning" | "danger"> = {
   Low: "secondary",
@@ -17,11 +15,12 @@ const severityVariant: Record<Severity, "secondary" | "warning" | "danger"> = {
 };
 
 export function DamageReports() {
-  const [reports, setReports] = useState<DamageReport[]>(damageReports);
+  const reportsQuery = useQuery({
+    queryKey: ["reports"],
+    queryFn: async () => (await apiClient.get<DamageReport[]>("/reports")).data
+  });
 
-  const updateStatus = (id: string, status: DamageStatus) => {
-    setReports((current) => current.map((report) => (report.id === id ? { ...report, status } : report)));
-  };
+  const reports = reportsQuery.data ?? [];
 
   return (
     <div className="space-y-6">
@@ -42,26 +41,26 @@ export function DamageReports() {
               </div>
             </CardHeader>
             <CardContent className="grid gap-4 md:grid-cols-[220px_1fr]">
-              <Image src={report.imageUrl} alt={`Damage report ${report.id}`} width={440} height={280} className="h-44 w-full rounded-md object-cover" />
+              {report.imageUrl ? (
+                <Image src={report.imageUrl} alt={`Damage report ${report.id}`} width={440} height={280} className="h-44 w-full rounded-md object-cover" />
+              ) : (
+                <div className="flex h-44 items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground">No image</div>
+              )}
               <div className="space-y-4">
                 <p className="text-sm">{report.description}</p>
                 <div className="flex flex-wrap gap-2">
                   <Badge variant="outline">{new Date(report.timestamp).toLocaleString()}</Badge>
                   <Badge variant={report.status === "Decommissioned" ? "danger" : "default"}>{report.status}</Badge>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => updateStatus(report.id, "For Repair")}>
-                    <Wrench className="h-4 w-4" />
-                    Mark repair
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => updateStatus(report.id, "Decommissioned")}>
-                    Decommission
-                  </Button>
-                </div>
               </div>
             </CardContent>
           </Card>
         ))}
+        {!reportsQuery.isLoading && reports.length === 0 && (
+          <Card className="xl:col-span-2">
+            <CardContent className="p-10 text-center text-sm text-muted-foreground">No damage reports submitted yet.</CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

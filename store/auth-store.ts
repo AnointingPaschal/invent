@@ -1,29 +1,23 @@
 "use client";
 
 import { create } from "zustand";
+import { apiClient } from "@/lib/api-client";
 import type { User } from "@/lib/types";
 
 interface AuthState {
   token: string | null;
   user: User | null;
-  login: (email: string, password: string) => void;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   hydrate: () => void;
 }
 
-const demoUser: User = {
-  id: "U-100",
-  name: "Morgan Blake",
-  email: "admin@rentalops.test",
-  role: "Operations Manager"
-};
-
 export const useAuthStore = create<AuthState>((set) => ({
   token: null,
   user: null,
-  login: (email: string) => {
-    const token = `demo-jwt-${Date.now()}`;
-    const user = { ...demoUser, email };
+  login: async (email: string, password: string) => {
+    const response = await apiClient.post<{ token: string; user: User }>("/auth/login", { email, password });
+    const { token, user } = response.data;
     localStorage.setItem("equipment-dashboard-token", token);
     localStorage.setItem("equipment-dashboard-user", JSON.stringify(user));
     set({ token, user });
