@@ -44,3 +44,11 @@ npm run dev
 ## Inventory Deduction
 
 When an admin creates a delivery task, the API calls the `create_delivery_task` Postgres function. It creates the task, stores assigned inventory line items, and deducts assigned quantities from `inventory_items.available_qty`.
+
+## Worker Portal
+
+Workers use a separate portal at `/worker/login`. The seeded worker password is:
+
+```bash
+Worker123!
+```

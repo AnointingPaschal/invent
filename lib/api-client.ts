@@ -7,7 +7,11 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const token = localStorage.getItem("equipment-dashboard-token");
+    const requestUrl = config.url ?? "";
+    const token = requestUrl.startsWith("/worker")
+      ? localStorage.getItem("equipment-worker-token")
+      : localStorage.getItem("equipment-dashboard-token");
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
