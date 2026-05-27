@@ -9,7 +9,8 @@ This project is configured for Supabase Postgres, which works well with free Ver
 1. Create a free Supabase project.
 2. Open the Supabase SQL editor.
 3. Run [`database/supabase.sql`](database/supabase.sql).
-4. Add these environment variables in Vercel:
+4. Optional but recommended for test data: run [`database/seed.sql`](database/seed.sql) after the schema.
+5. Add these environment variables in Vercel:
 
 ```bash
 NEXT_PUBLIC_API_BASE_URL=/api
